@@ -1,0 +1,97 @@
+{
+  "info": {
+    "name": "Fuel-Optimal Route API",
+    "description": "Cost-optimal fueling route between two US locations. Start the server with `python manage.py runserver` after loading data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" }
+  ],
+  "item": [
+    {
+      "name": "Optimize (POST) - Dallas -> Chicago",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/optimize/", "host": ["{{baseUrl}}"], "path": ["api", "optimize", ""] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start_location\": \"Dallas, TX\",\n  \"finish_location\": \"Chicago, IL\"\n}"
+        },
+        "description": "~966 mi, multiple cost-optimal fuel stops."
+      }
+    },
+    {
+      "name": "Optimize (POST) - Short trip (Dallas -> Houston)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/optimize/", "host": ["{{baseUrl}}"], "path": ["api", "optimize", ""] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start_location\": \"Dallas, TX\",\n  \"finish_location\": \"Houston, TX\"\n}"
+        },
+        "description": "Under 500 mi: a single departure fill-up, no en-route refuel needed."
+      }
+    },
+    {
+      "name": "Optimize (POST) - Coast to coast (LA -> New York)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/optimize/", "host": ["{{baseUrl}}"], "path": ["api", "optimize", ""] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start_location\": \"Los Angeles, CA\",\n  \"finish_location\": \"New York, NY\"\n}"
+        },
+        "description": "~2800 mi: many fuel stops; shows the algorithm at scale."
+      }
+    },
+    {
+      "name": "Optimize (GET) - query params",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/optimize/?start_location=Denver, CO&finish_location=Kansas City, MO",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "optimize", ""],
+          "query": [
+            { "key": "start_location", "value": "Denver, CO" },
+            { "key": "finish_location", "value": "Kansas City, MO" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Map (GET) - open response in browser",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/optimize/map/?start_location=Dallas, TX&finish_location=Chicago, IL",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "optimize", "map", ""],
+          "query": [
+            { "key": "start_location", "value": "Dallas, TX" },
+            { "key": "finish_location", "value": "Chicago, IL" }
+          ]
+        },
+        "description": "Returns an HTML Leaflet map. Use 'Send' then 'Preview', or open the URL in a browser."
+      }
+    },
+    {
+      "name": "Error - outside USA (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/optimize/", "host": ["{{baseUrl}}"], "path": ["api", "optimize", ""] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start_location\": \"Paris, France\",\n  \"finish_location\": \"Chicago, IL\"\n}"
+        },
+        "description": "Demonstrates the USA-only bounding-box rejection."
+      }
+    }
+  ]
+}
